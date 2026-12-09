@@ -1,0 +1,33 @@
+
+# Builds Net Tune v2 for Windows in the cloud - no Visual Studio needed on your PC.
+# Push this folder to a GitHub repo, open the "Actions" tab, run "Build Net Tune v2",
+# then download the "NetTune-v2-Windows" artifact when it finishes.
+name: Build Net Tune v2
+
+on:
+  workflow_dispatch:
+  push:
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure
+        run: cmake -B build -G "Visual Studio 17 2022" -A x64
+
+      - name: Build
+        run: cmake --build build --config Release --target NetTune_VST3 NetTune_Standalone
+
+      - name: Package
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force out | Out-Null
+          Copy-Item -Recurse "build/NetTune_artefacts/Release/VST3/Net Tune.vst3" out/
+          Copy-Item "build/NetTune_artefacts/Release/Standalone/Net Tune.exe" out/
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NetTune-v2-Windows
+          path: out/
